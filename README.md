@@ -13,6 +13,22 @@ mvn -q -DskipTests package
 
 Note: KJAR builds use `org.kie:kie-maven-plugin` and require running Maven under Java 11 (CI uses Temurin 11).
 
+## Workbench import
+
+Argo CD manages one named import Job. Keep the completed Job until a sync
+replaces it. A completion TTL deletes desired state and triggers an unnecessary
+self-heal import. The publish workflow stamps the Job with the release version
+so a new release still triggers a fresh import.
+
+Temporary connection failures and HTTP 408, 429 and 5xx responses back off
+from five seconds to one minute for up to two hours. The Job deadline is
+135 minutes including scheduling, setup and import. A terminal token error
+or exhausted token budget exits with code 42 and fails the Job without
+replaying credentials. Other failures retain the Kubernetes retry budget.
+
+Run `bash scripts/test-workbench-token.sh` with kubectl, yq v4 and jq to check
+the rendered Job and exercise token recovery offline.
+
 ## Settings
 Run the generator to list all available import/register settings and their defaults:
 

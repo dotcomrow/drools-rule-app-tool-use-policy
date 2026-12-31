@@ -1,0 +1,21 @@
+name: Workbench import
+
+on:
+  pull_request:
+    paths:
+      - manifests/workbench-import-job.yaml
+      - manifests/kustomization.yaml
+      - scripts/test-workbench-token.sh
+      - .github/workflows/test-workbench-import.yml
+
+permissions:
+  contents: read
+
+jobs:
+  token-retry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          persist-credentials: false
+      - run: bash scripts/test-workbench-token.sh
